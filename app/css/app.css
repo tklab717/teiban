@@ -1,0 +1,52 @@
+/* 共通スタイル。画面ごとのスタイルは実装時にこの下へ追加する */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-16);
+  line-height: 1.6;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; min-height: var(--tap-min); }
+
+/* ヘッダー・ロゴ */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+}
+.logo { display: flex; align-items: center; gap: var(--space-12); text-decoration: none; color: inherit; }
+.logo-mark {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  display: grid; place-items: center;
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--font-24); line-height: 1;
+}
+.logo-word {
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--font-24);
+  letter-spacing: 0.06em;
+}
+
+.view { padding: 0 var(--space-24) var(--space-48); }
+
+.placeholder {
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.placeholder h1 { font-family: var(--font-serif); font-size: var(--font-32); margin: 0 0 var(--space-8); }
+.placeholder p { margin: 0; color: var(--color-text-sub); }
+.placeholder ul { margin: var(--space-16) 0 0; padding-left: 1.2em; }

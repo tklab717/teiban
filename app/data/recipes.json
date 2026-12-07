@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-07",
+  "recipes": [
+    {
+      "id": "teriyaki-chicken",
+      "title": "鶏の照り焼き",
+      "kana": "とりのてりやき",
+      "category": "主菜",
+      "time_min": 20,
+      "servings": 2,
+      "photo": null,
+      "tags": ["お弁当"],
+      "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "ingredients": [
+        { "id": "i1", "name": "鶏もも肉", "amount": 300, "unit": "g", "note": "厚みを均一に開く" },
+        { "id": "i2", "name": "塩", "amount": null, "unit": "少々" },
+        { "id": "i3", "name": "サラダ油", "amount": 1, "unit": "小さじ" },
+        { "id": "i4", "name": "醤油", "amount": 2, "unit": "大さじ", "group": "たれ" },
+        { "id": "i5", "name": "みりん", "amount": 2, "unit": "大さじ", "group": "たれ" },
+        { "id": "i6", "name": "酒", "amount": 2, "unit": "大さじ", "group": "たれ" },
+        { "id": "i7", "name": "砂糖", "amount": 2, "unit": "小さじ", "group": "たれ" }
+      ],
+      "steps": [
+        { "text": "{i1}の皮目にフォークで穴をあけ、{i2}をふる。", "uses": ["i1", "i2"] },
+        { "text": "{i4}、{i5}、{i6}、{i7}を混ぜてたれを作る。", "uses": ["i4", "i5", "i6", "i7"] },
+        { "text": "フライパンに{i3}を熱し、皮目を下にして中火で焼く。", "uses": ["i3"], "timer_sec": 420, "tip": "触らずに焼き色をつける" },
+        { "text": "裏返してふたをし、弱火で火を通す。", "timer_sec": 300 },
+        { "text": "余分な脂をふき取り、たれを加えて煮からめる。", "tip": "照りが出るまで" },
+        { "text": "食べやすく切って盛り付け、残ったたれをかける。" }
+      ]
+    },
+    {
+      "id": "tonjiru",
+      "title": "豚汁",
+      "kana": "とんじる",
+      "category": "汁物",
+      "time_min": 25,
+      "servings": 4,
+      "photo": null,
+      "tags": ["作り置き"],
+      "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "ingredients": [
+        { "id": "i1", "name": "豚こま切れ肉", "amount": 150, "unit": "g" },
+        { "id": "i2", "name": "大根", "amount": 150, "unit": "g", "note": "いちょう切り" },
+        { "id": "i3", "name": "にんじん", "amount": 0.5, "unit": "本", "note": "いちょう切り" },
+        { "id": "i4", "name": "ごぼう", "amount": 0.5, "unit": "本", "note": "ささがき" },
+        { "id": "i5", "name": "長ねぎ", "amount": 0.5, "unit": "本", "note": "小口切り" },
+        { "id": "i6", "name": "ごま油", "amount": 2, "unit": "小さじ" },
+        { "id": "i7", "name": "だし", "amount": 800, "unit": "ml" },
+        { "id": "i8", "name": "味噌", "amount": 4, "unit": "大さじ" }
+      ],
+      "steps": [
+        { "text": "鍋に{i6}を熱し、{i1}を炒める。", "uses": ["i6", "i1"] },
+        { "text": "{i2}、{i3}、{i4}を加えて油がなじむまで炒める。", "uses": ["i2", "i3", "i4"] },
+        { "text": "{i7}を加え、沸いたらあくを取り、弱火で煮る。", "uses": ["i7"], "timer_sec": 600 },
+        { "text": "火を止めて{i8}を溶き入れ、{i5}を加えてひと煮立ち手前で火を止める。", "uses": ["i8", "i5"] }
+      ]
+    },
+    {
+      "id": "dashimaki",
+      "title": "だし巻き卵",
+      "kana": "だしまきたまご",
+      "category": "副菜",
+      "time_min": 10,
+      "servings": 2,
+      "photo": null,
+      "tags": ["お弁当"],
+      "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "ingredients": [
+        { "id": "i1", "name": "卵", "amount": 3, "unit": "個" },
+        { "id": "i2", "name": "だし", "amount": 3, "unit": "大さじ" },
+        { "id": "i3", "name": "薄口醤油", "amount": 0.5, "unit": "小さじ" },
+        { "id": "i4", "name": "みりん", "amount": 1, "unit": "小さじ" },
+        { "id": "i5", "name": "塩", "amount": null, "unit": "少々" },
+        { "id": "i6", "name": "サラダ油", "amount": null, "unit": "適量" }
+      ],
+      "steps": [
+        { "text": "{i1}を溶きほぐし、{i2}、{i3}、{i4}、{i5}を混ぜる。", "uses": ["i1", "i2", "i3", "i4", "i5"] },
+        { "text": "卵焼き器に{i6}をなじませ、中火で熱する。", "uses": ["i6"] },
+        { "text": "卵液の1/3量を流し、半熟のうちに奥から手前へ巻く。" },
+        { "text": "巻いた卵を奥に寄せ、残りの卵液を2回に分けて同じように巻く。" },
+        { "text": "巻きすで形を整え、少し置いてから切る。", "timer_sec": 120 }
+      ]
+    }
+  ]
+}

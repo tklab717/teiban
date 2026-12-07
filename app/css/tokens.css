@@ -1,0 +1,70 @@
+/* 定番帳 デザイントークン — 色・文字・余白はここの変数だけを使う（docs/03_デザインガイド.md） */
+:root {
+  /* 色 */
+  --color-bg: #FAF6EF;
+  --color-bg-sub: #F1E8DA;
+  --color-surface: #FFFDF8;
+  --color-border: #E6DACA;
+  --color-text: #2B2420;
+  --color-text-sub: #5A4E45;
+  --color-accent: #B4472F;
+  --color-accent-text: #A8432C;
+  --color-on-accent: #FAF6EF;
+
+  --color-cook-bg: #2B2420;
+  --color-cook-text: #FAF6EF;
+  --color-cook-text-sub: #D9CFC2;
+  --color-cook-accent: #E9A58F;
+
+  /* 写真がないときのカテゴリ色 */
+  --color-cat-main: #C9774E;   /* 主菜 */
+  --color-cat-side: #E8C96A;   /* 副菜 */
+  --color-cat-soup: #D9B26F;   /* 汁物 */
+  --color-cat-staple: #B8A07E; /* ご飯・麺 */
+  --color-cat-other: #CDBBA7;  /* その他 */
+
+  /* 文字 */
+  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+  --font-sans: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+  --font-14: 14px;
+  --font-16: 16px;
+  --font-20: 20px;
+  --font-24: 24px;
+  --font-32: 32px;
+  --font-44: 44px;
+  --font-72: 72px;
+
+  /* 余白 */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  /* 形 */
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  --tap-min: 48px;
+  --button-height: 56px;
+
+  --duration: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1F1A17;
+    --color-bg-sub: #2B2420;
+    --color-surface: #2B2420;
+    --color-border: #42382F;
+    --color-text: #FAF6EF;
+    --color-text-sub: #D9CFC2;
+    --color-accent-text: #E9A58F;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0ms; }
+}
