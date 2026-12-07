@@ -1,7 +1,10 @@
 // 定番帳 — 画面スリープ防止（Screen Wake Lock。docs/05_技術方針.md）
 // 調理モードの開始で start()、終了・できあがりで stop()。
 // - タブが裏に回る・画面を消すと OS が解除するので、visibilitychange で見えたときに取り直す
-// - 取得に失敗したとき（低電力モードなど）は、次に画面を触ったときにもう一度試す
+// - iOS は画面のタップ直後でないと取得を断ることがある（ホーム画面から戻った後など）。
+//   そのため調理中は、ロックが外れている間のタップ（click / touchend）のたびに取り直す。
+//   ※ pointerdown / touchstart はユーザー操作として扱われないので使わない
+// - 状態が変わったら onChange(active) で知らせる（調理画面の「画面ON」表示に使う）
 // - 非対応・失敗は onFail で知らせる（案内を出すかは createNoticeGate で決める）
 // navigator / document は差し替えられるようにして、tests/wakelock.test.js で確認する。
 
@@ -12,14 +15,20 @@ export function isWakeLockSupported(nav = globalThis.navigator) {
   return Boolean(nav && nav.wakeLock && typeof nav.wakeLock.request === 'function');
 }
 
-export function createWakeLock({ nav = globalThis.navigator, doc = globalThis.document, onFail = () => {} } = {}) {
+export function createWakeLock({
+  nav = globalThis.navigator, doc = globalThis.document, onFail = () => {}, onChange = () => {},
+} = {}) {
   const supported = isWakeLockSupported(nav);
   let wanted = false;   // 調理モード中か
   let sentinel = null;  // 取得中のロック
   let pending = null;   // request の途中
-  let retryArmed = false;
+  let lastActive = false;
 
   const isHeld = () => Boolean(sentinel && !sentinel.released);
+  function notify() {
+    const a = isHeld();
+    if (a !== lastActive) { lastActive = a; onChange(a); }
+  }
 
   function acquire() {
     if (!supported || !wanted || doc.visibilityState !== 'visible') return Promise.resolve(false);
@@ -33,13 +42,11 @@ export function createWakeLock({ nav = globalThis.navigator, doc = globalThis.do
           return false;
         }
         sentinel = s;
-        s.addEventListener?.('release', () => { if (sentinel === s) sentinel = null; });
+        s.addEventListener?.('release', () => { if (sentinel === s) { sentinel = null; notify(); } });
+        notify();
         return true;
       } catch (error) {
-        if (wanted) {
-          armRetry();
-          onFail({ reason: 'denied', error });
-        }
+        if (wanted) onFail({ reason: 'denied', error });
         return false;
       } finally {
         pending = null;
@@ -49,17 +56,9 @@ export function createWakeLock({ nav = globalThis.navigator, doc = globalThis.do
   }
 
   const onVisibility = () => { if (doc.visibilityState === 'visible') acquire(); };
-  const onInteract = () => { disarmRetry(); acquire(); };
-  function armRetry() {
-    if (retryArmed) return;
-    retryArmed = true;
-    doc.addEventListener('pointerdown', onInteract);
-  }
-  function disarmRetry() {
-    if (!retryArmed) return;
-    retryArmed = false;
-    doc.removeEventListener('pointerdown', onInteract);
-  }
+  const onInteract = () => { if (!isHeld()) acquire(); };
+  const TAP_EVENTS = ['click', 'touchend'];
+  const CAPTURE = { capture: true, passive: true };
 
   return {
     supported,
@@ -72,16 +71,18 @@ export function createWakeLock({ nav = globalThis.navigator, doc = globalThis.do
         return Promise.resolve(false);
       }
       doc.addEventListener('visibilitychange', onVisibility);
+      TAP_EVENTS.forEach((t) => doc.addEventListener(t, onInteract, CAPTURE));
       return acquire();
     },
     stop() {
       if (!wanted) return;
       wanted = false;
       doc.removeEventListener('visibilitychange', onVisibility);
-      disarmRetry();
+      TAP_EVENTS.forEach((t) => doc.removeEventListener(t, onInteract, CAPTURE));
       const s = sentinel;
       sentinel = null;
       if (s && !s.released) Promise.resolve(s.release()).catch(() => {});
+      notify();
     },
   };
 }

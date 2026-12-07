@@ -451,7 +451,11 @@ body.is-cook .view { max-width: none; padding: 0; }
   font-family: var(--font-serif); font-weight: 700; font-size: var(--font-24); line-height: 1.3;
   color: var(--color-cook-accent); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.cook-servings { justify-self: end; margin: 0; font-size: var(--font-16); font-weight: 700; color: var(--color-cook-text-sub); }
+.cook-servings { justify-self: end; display: inline-flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-16); font-weight: 700; color: var(--color-cook-text-sub); }
+/* 画面スリープ防止の状態（オン＝アクセント色の太陽、オフ＝薄く） */
+.cook-awake { display: inline-flex; opacity: 0.3; transition: opacity var(--duration) ease, color var(--duration) ease; }
+.cook-awake svg { width: 20px; height: 20px; stroke-width: 2; }
+.cook-awake.is-on { opacity: 1; color: var(--color-cook-accent); }
 
 .cook-progress { height: 4px; margin: 0 var(--space-16); border-radius: var(--radius-pill); background: var(--cook-line); overflow: hidden; }
 .cook-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--color-cook-accent); transition: width var(--duration) ease; }

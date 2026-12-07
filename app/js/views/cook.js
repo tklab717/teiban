@@ -20,6 +20,7 @@ const ICON = {
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg>',
   timer: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.5M10 3h4"/></svg>',
+  awake: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
   done: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14.5 24.5l6.5 6.5 12.5-13"/></svg>',
 };
 
@@ -51,7 +52,7 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
           <p class="cook-title">${escapeHtml(recipe.title)}</p>
           <p class="cook-count"></p>
         </div>
-        <p class="cook-servings">${hasScalable ? `${servings}人分` : ''}</p>
+        <p class="cook-servings"><span class="cook-awake" role="img" aria-label="画面スリープ防止: オフ" title="画面スリープ防止: オフ">${ICON.awake}</span>${hasScalable ? `${servings}人分` : ''}</p>
       </header>
       <div class="cook-progress" aria-hidden="true"><span></span></div>
 
@@ -110,7 +111,14 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
     noticeEl.hidden = true;
   }
   noticeEl.querySelector('.cook-notice-close').addEventListener('click', hideNotice);
+  const awakeEl = root.querySelector('.cook-awake');
   const wakeLock = createWakeLock({
+    onChange: (on) => {
+      const label = `画面スリープ防止: ${on ? 'オン' : 'オフ'}`;
+      awakeEl.classList.toggle('is-on', on);
+      awakeEl.setAttribute('aria-label', label);
+      awakeEl.title = label;
+    },
     onFail: ({ reason }) => { if (root.isConnected && noticeGate(reason)) showNotice(reason); },
   });
 

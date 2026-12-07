@@ -115,24 +115,51 @@ test('非対応なら onFail(unsupported) を知らせ、何も登録しない',
   wl.stop(); // 壊れない
 });
 
-test('取得に失敗したら onFail(denied)、次に画面を触ったときにもう一度試す', async () => {
+test('取得に失敗したら onFail(denied)、次のタップ（click / touchend）で取り直す', async () => {
   const nav = fakeNav({ fail: 1 }); const doc = fakeDoc(); const fails = [];
   const wl = createWakeLock({ nav, doc, onFail: (f) => fails.push(f.reason) });
   assert.equal(await wl.start(), false);
   assert.deepEqual(fails, ['denied']);
-  assert.equal(doc.count('pointerdown'), 1);
-  doc.fire('pointerdown');
+  assert.equal(doc.count('pointerdown'), 0); // iOS ではユーザー操作扱いにならない
+  doc.fire('touchend');
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(wl.active, true);
-  assert.equal(doc.count('pointerdown'), 0);
+  doc.fire('click'); // 取得済みなら何もしない
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(nav.calls, 2);
 });
 
-test('stop すると再試行の待ちも外す', async () => {
-  const nav = fakeNav({ fail: 1 }); const doc = fakeDoc();
+test('OS に解除されたあとも、タップで取り直す（ホーム画面から戻ったときなど）', async () => {
+  const nav = fakeNav(); const doc = fakeDoc();
   const wl = createWakeLock({ nav, doc });
   await wl.start();
+  await nav.sentinels[0].release();
+  doc.fire('click');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(wl.active, true);
+  assert.equal(nav.calls, 2);
+});
+
+test('stop するとタップの待ち受けも外す', async () => {
+  const nav = fakeNav(); const doc = fakeDoc();
+  const wl = createWakeLock({ nav, doc });
+  await wl.start();
+  assert.equal(doc.count('click'), 1);
+  assert.equal(doc.count('touchend'), 1);
   wl.stop();
-  assert.equal(doc.count('pointerdown'), 0);
+  assert.equal(doc.count('click'), 0);
+  assert.equal(doc.count('touchend'), 0);
+});
+
+test('onChange: 取得・OS による解除・stop で状態を知らせる', async () => {
+  const nav = fakeNav(); const doc = fakeDoc(); const log = [];
+  const wl = createWakeLock({ nav, doc, onChange: (a) => log.push(a) });
+  await wl.start();
+  await nav.sentinels[0].release();
+  doc.fire('click');
+  await new Promise((r) => setTimeout(r, 0));
+  wl.stop();
+  assert.deepEqual(log, [true, false, true, false]);
 });
 
 test('案内: 非対応は端末ごとに一度だけ、失敗は起動ごとに一度だけ', () => {
