@@ -2,16 +2,21 @@
 // 写真・料理名・所要時間・メモ、人数の増減（材料と手順の分量を同時に換算）、材料（グループ見出し）、手順。
 // 「調理をはじめる」は画面下に固定。iPad 横向きは左に材料、右に手順の 2 カラム。
 // 人数は URL の ?s=N に持つ（履歴を増やさないよう replaceState で書き換え、画面は部分的に描き直す）。
+// ?s がなければ、そのレシピで最後に選んだ人数（state.js）を使う。
 import { escapeHtml } from '../util.js';
 import { categorySlug } from '../data.js';
 import {
   formatAmount, scaleFactor, clampServings, stepSegments, groupIngredients, isScalable,
   SERVINGS_MIN, SERVINGS_MAX,
 } from '../scale.js';
+import { appStore } from '../state.js';
 
 export function renderDetail(view, recipe, params) {
   const base = clampServings(recipe.servings, 1);
-  let servings = clampServings(params.get('s'), base);
+  let servings = clampServings(params.get('s'), appStore.getServings(recipe.id) ?? base);
+  if (!params.has('s') && servings !== base) {
+    history.replaceState(null, '', `#/recipe/${encodeURIComponent(recipe.id)}?s=${servings}`);
+  }
   document.title = `${recipe.title} — 定番帳`;
 
   const initial = [...String(recipe.title ?? '')][0] ?? '';
@@ -101,6 +106,7 @@ export function renderDetail(view, recipe, params) {
       : clampServings(servings + Number(btn.dataset.delta), servings);
     if (next === servings) return;
     servings = next;
+    appStore.setServings(recipe.id, servings, base);
     const q = servings !== base ? `?s=${servings}` : '';
     history.replaceState(null, '', `#/recipe/${encodeURIComponent(recipe.id)}${q}`);
     update();

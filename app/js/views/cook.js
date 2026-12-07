@@ -3,13 +3,14 @@
 // 本文の下にその手順で使う材料と分量。「材料」で全材料を下から出るシートで確認。最終ステップの次は「できあがり」。
 // ステップの移動は replaceState（履歴を増やさない。戻ると詳細へ）。手順本文が収まらないときは文字を 1 段下げる。
 // 調理中（できあがり画面を除く）は画面スリープを防ぐ（wakelock.js）。非対応・失敗時は一度だけ案内する。
-// 状態の保存（再起動で復帰）は T7 で追加する。
+// 調理中の位置と人数は state.js に保存する（できあがり・終了で消す。再起動したら一覧の「つづきから」で戻れる）。
 import { escapeHtml } from '../util.js';
 import { formatAmount, scaleFactor, clampServings, stepSegments, stepUses, groupIngredients, isScalable } from '../scale.js';
 import {
   DONE, parseStep, nextPosition, prevPosition, tapDirection, swipeDirection, cookHref, recipeHref,
 } from '../cook-logic.js';
 import { createWakeLock, createNoticeGate, NOTICE_TEXT } from '../wakelock.js';
+import { appStore } from '../state.js';
 
 // 案内を一度だけにする判定はアプリの起動中ずっと共有する
 const noticeGate = createNoticeGate(localStorageOrNull());
@@ -41,6 +42,7 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
   const backHref = recipeHref(recipe.id, servings, base);
   const hasScalable = ingredients.some(isScalable);
   let pos = parseStep(step, total);
+  if (hasScalable) appStore.setServings(recipe.id, servings, base);
 
   document.title = `${recipe.title}（調理中）— 定番帳`;
 
@@ -164,6 +166,7 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
   function show(next, dir = 0) {
     pos = next;
     history.replaceState(null, '', cookHref(recipe.id, pos, servings, base));
+    appStore.saveCook({ id: recipe.id, pos, servings }); // できあがりなら消える
     const done = pos === DONE;
     stepEl.innerHTML = done ? doneHtml() : stepHtml(pos - 1);
     stepEl.scrollTop = 0;
@@ -201,6 +204,7 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
     const link = e.target.closest('[data-exit]');
     if (!link) return;
     e.preventDefault();
+    appStore.clearCook(); // 自分で終えたので「つづきから」は出さない
     if (canGoBack) history.back();
     else location.replace(link.getAttribute('href'));
   });

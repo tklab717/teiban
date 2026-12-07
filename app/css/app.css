@@ -135,6 +135,52 @@ a:focus-visible, button:focus-visible {
   font-size: var(--font-14); font-weight: 500;
 }
 
+/* 調理のつづきから（一覧の上） */
+.resume {
+  position: relative;
+  margin: var(--space-8) 0 var(--space-16);
+}
+.resume-card {
+  display: flex; align-items: center; gap: var(--space-16);
+  min-height: 88px;
+  padding: var(--space-12) calc(var(--tap-min) + var(--space-12)) var(--space-12) var(--space-16);
+  border-radius: var(--radius-card);
+  background: var(--color-cook-bg); color: var(--color-cook-text);
+  border: 1px solid var(--color-border); /* ダークでは背景と近いので縁で区切る */
+  text-decoration: none;
+  box-shadow: 0 10px 28px -16px var(--color-cook-bg);
+  transition: transform var(--duration) ease;
+}
+.resume-card:active { transform: scale(0.98); }
+.resume-play {
+  flex: 0 0 var(--tap-min);
+  width: var(--tap-min); height: var(--tap-min);
+  display: grid; place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent); color: var(--color-on-accent);
+}
+.resume-play svg { width: 22px; height: 22px; fill: currentColor; margin-left: 2px; }
+.resume-body { display: grid; min-width: 0; }
+.resume-label { font-size: var(--font-14); font-weight: 700; color: var(--color-cook-accent); letter-spacing: 0.04em; }
+.resume-title {
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--font-20); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.resume-meta { font-size: var(--font-16); color: var(--color-cook-text-sub); }
+.resume-dismiss {
+  position: absolute; top: 50%; right: var(--space-8);
+  width: var(--tap-min); height: var(--tap-min);
+  transform: translateY(-50%);
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--color-cook-text-sub);
+  cursor: pointer;
+}
+.resume-dismiss svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+@media (min-width: 700px) {
+  .resume { max-width: 560px; }
+}
+
 /* 検索とカテゴリ */
 .list-tools { display: grid; gap: var(--space-12); margin: 0 0 var(--space-24); }
 

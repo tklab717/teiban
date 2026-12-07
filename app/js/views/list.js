@@ -1,9 +1,13 @@
 // 定番帳 — ① 一覧（ホーム）
 // iPhone 縦は 1 列リスト、iPad（幅 700px 以上）は 2〜3 列のカード。
 // 上部に検索欄とカテゴリのチップ。入力中は結果の部分だけを描き直す（入力欄のフォーカスを保つ）。
+// 調理の途中でアプリを閉じていたら、いちばん上に「つづきから」を出す（state.js）。
 import { escapeHtml } from '../util.js';
 import { categorySlug, CATEGORIES } from '../data.js';
 import { filterRecipes, availableCategories } from '../search.js';
+import { appStore } from '../state.js';
+import { clampServings, isScalable } from '../scale.js';
+import { parseStep, cookHref } from '../cook-logic.js';
 
 // 検索条件は詳細画面から戻っても残す（アプリを開き直したら空に戻る）
 const state = { query: '', category: null };
@@ -26,6 +30,7 @@ export function renderList(view, data) {
 
   view.innerHTML = `
     <section class="list-screen" aria-labelledby="list-heading">
+      ${resumeCard(recipes)}
       <h1 class="list-heading" id="list-heading">いつもの料理 <span class="list-count" aria-live="polite"></span></h1>
 
       <form class="list-tools" role="search" action="#">
@@ -48,6 +53,12 @@ export function renderList(view, data) {
 
       <div class="list-results"></div>
     </section>`;
+
+  // 「つづきから」を消す
+  view.querySelector('.resume-dismiss')?.addEventListener('click', () => {
+    appStore.clearCook();
+    view.querySelector('.resume')?.remove();
+  });
 
   const form = view.querySelector('.list-tools');
   const input = view.querySelector('.search-input');
@@ -99,6 +110,32 @@ export function renderList(view, data) {
   }
 
   update();
+}
+
+/** 調理の途中で閉じたレシピがあれば「つづきから」のカード。レシピが消えていたら記録も消す */
+function resumeCard(recipes) {
+  const saved = appStore.loadCook();
+  if (!saved) return '';
+  const recipe = recipes.find((r) => r.id === saved.id);
+  const total = (recipe?.steps ?? []).length;
+  if (!recipe || total === 0) { appStore.clearCook(); return ''; }
+  const base = clampServings(recipe.servings, 1);
+  const step = parseStep(saved.step, total);
+  const hasAmount = (recipe.ingredients ?? []).some(isScalable);
+  return `
+    <div class="resume">
+      <a class="resume-card" href="${escapeHtml(cookHref(recipe.id, step, saved.servings, base))}">
+        <span class="resume-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+        <span class="resume-body">
+          <span class="resume-label">調理のつづきから</span>
+          <span class="resume-title">${escapeHtml(recipe.title)}</span>
+          <span class="resume-meta">STEP ${step} / ${total}${hasAmount ? `・${saved.servings}人分` : ''}</span>
+        </span>
+      </a>
+      <button class="resume-dismiss" type="button" aria-label="つづきからを消す">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </div>`;
 }
 
 function chip(label, category) {
