@@ -1,6 +1,6 @@
 // 定番帳 Service Worker
 // レシピデータやアプリのファイルを変えたら CACHE_VERSION を 1 上げる。
-const CACHE_VERSION = 6;
+const CACHE_VERSION = 7;
 const CACHE_NAME = `teiban-v${CACHE_VERSION}`;
 
 // 実装でファイルを増やしたらここにも追加する
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './js/search.js',
   './js/scale.js',
   './js/cook-logic.js',
+  './js/wakelock.js',
   './js/views/list.js',
   './js/views/detail.js',
   './js/views/cook.js',

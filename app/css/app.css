@@ -456,6 +456,27 @@ body.is-cook .view { max-width: none; padding: 0; }
 .cook-progress { height: 4px; margin: 0 var(--space-16); border-radius: var(--radius-pill); background: var(--cook-line); overflow: hidden; }
 .cook-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--color-cook-accent); transition: width var(--duration) ease; }
 
+/* 画面スリープ防止ができないときの案内（一度だけ。OK か 12 秒で消える） */
+.cook-notice {
+  position: absolute; z-index: 10;
+  top: calc(env(safe-area-inset-top) + 76px); left: var(--space-16); right: var(--space-16);
+  max-width: 560px; margin: 0 auto;
+  display: flex; align-items: center; gap: var(--space-12);
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
+  border: 1px solid var(--cook-line); border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-cook-text) 14%, var(--color-cook-bg));
+  box-shadow: 0 12px 32px -12px var(--color-cook-bg);
+  cursor: default;
+}
+.cook-notice[hidden] { display: none; }
+.cook-notice-text { margin: 0; flex: 1; font-size: var(--font-20); line-height: 1.5; }
+.cook-notice-close {
+  flex: none; min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 var(--space-16);
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--color-accent); color: var(--color-on-accent);
+  font-weight: 700; cursor: pointer;
+}
+
 /* 本文（左右半分のタップ・スワイプで移動） */
 .cook-stage {
   position: relative; flex: 1; min-height: 0;

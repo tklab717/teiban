@@ -2,12 +2,17 @@
 // 1 画面 1 ステップ。画面の左半分タップ／右へスワイプで前、右半分タップ／左へスワイプで次（キーボードは ← →）。
 // 本文の下にその手順で使う材料と分量。「材料」で全材料を下から出るシートで確認。最終ステップの次は「できあがり」。
 // ステップの移動は replaceState（履歴を増やさない。戻ると詳細へ）。手順本文が収まらないときは文字を 1 段下げる。
-// 画面スリープ防止は T6、状態の保存（再起動で復帰）は T7 で追加する。
+// 調理中（できあがり画面を除く）は画面スリープを防ぐ（wakelock.js）。非対応・失敗時は一度だけ案内する。
+// 状態の保存（再起動で復帰）は T7 で追加する。
 import { escapeHtml } from '../util.js';
 import { formatAmount, scaleFactor, clampServings, stepSegments, stepUses, groupIngredients, isScalable } from '../scale.js';
 import {
   DONE, parseStep, nextPosition, prevPosition, tapDirection, swipeDirection, cookHref, recipeHref,
 } from '../cook-logic.js';
+import { createWakeLock, createNoticeGate, NOTICE_TEXT } from '../wakelock.js';
+
+// 案内を一度だけにする判定はアプリの起動中ずっと共有する
+const noticeGate = createNoticeGate(localStorageOrNull());
 
 const ICON = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -50,6 +55,11 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
       </header>
       <div class="cook-progress" aria-hidden="true"><span></span></div>
 
+      <div class="cook-notice" role="status" hidden>
+        <p class="cook-notice-text"></p>
+        <button class="cook-notice-close" type="button">OK</button>
+      </div>
+
       <div class="cook-stage">
         <span class="cook-hint cook-hint-prev" aria-hidden="true">${ICON.prev}</span>
         <div class="cook-step" aria-live="polite"></div>
@@ -85,6 +95,24 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
   const sheet = root.querySelector('.cook-sheet');
   const sheetBody = root.querySelector('.cook-sheet-body');
   const sheetOpenBtn = root.querySelector('.cook-sheet-open');
+  const noticeEl = root.querySelector('.cook-notice');
+
+  // ── 画面スリープ防止と、できなかったときの案内 ──
+  let noticeTimer = 0;
+  function showNotice(reason) {
+    noticeEl.querySelector('.cook-notice-text').textContent = NOTICE_TEXT[reason] ?? NOTICE_TEXT.denied;
+    noticeEl.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(hideNotice, 12000);
+  }
+  function hideNotice() {
+    clearTimeout(noticeTimer);
+    noticeEl.hidden = true;
+  }
+  noticeEl.querySelector('.cook-notice-close').addEventListener('click', hideNotice);
+  const wakeLock = createWakeLock({
+    onFail: ({ reason }) => { if (root.isConnected && noticeGate(reason)) showNotice(reason); },
+  });
 
   // ── 表示 ──
   function stepHtml(idx) {
@@ -134,6 +162,7 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
     countEl.textContent = done ? 'できあがり' : `STEP ${pos} / ${total}`;
     barEl.style.width = `${done ? 100 : (pos / total) * 100}%`;
     root.classList.toggle('is-done', done);
+    if (done) wakeLock.stop(); else wakeLock.start();
     prevBtn.disabled = prevPosition(pos, total) === null;
     nextBtn.disabled = done;
     nextLabel.textContent = pos === total ? 'できあがり' : '次へ';
@@ -240,7 +269,13 @@ export function renderCook(view, recipe, { step, params, canGoBack = false }) {
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('resize', onResize);
     clearTimeout(sheetTimer);
+    clearTimeout(noticeTimer);
+    wakeLock.stop();
   };
+}
+
+function localStorageOrNull() {
+  try { return window.localStorage; } catch { return null; }
 }
 
 function sheetHtml(ingredients, factor, usedNow) {
