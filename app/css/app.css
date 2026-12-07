@@ -404,3 +404,224 @@ a:focus-visible, button:focus-visible {
   .detail-head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-48); }
   .detail-photo { aspect-ratio: 16 / 10; }
 }
+
+/* ── ③ 調理モード（常にダーク） ───────────── */
+body.is-cook { background: var(--color-cook-bg); color: var(--color-cook-text); overscroll-behavior: none; }
+body.is-cook .app-header { display: none; }
+body.is-cook .view { max-width: none; padding: 0; }
+
+.cook {
+  --cook-text-size: var(--font-32);
+  --cook-sub-size: var(--font-20);
+  --cook-surface: color-mix(in srgb, var(--color-cook-text) 9%, var(--color-cook-bg));
+  --cook-line: color-mix(in srgb, var(--color-cook-text) 16%, transparent);
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--color-cook-bg);
+  color: var(--color-cook-text);
+}
+.cook.is-fit { --cook-text-size: var(--font-24); } /* 収まらないときは 1 段下げる */
+.cook a:focus-visible, .cook button:focus-visible { outline-color: var(--color-cook-accent); }
+.cook svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 上のバー: 終了・料理名・STEP・人数 */
+.cook-bar {
+  display: grid; grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
+  align-items: center; gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-8);
+}
+.cook-exit {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: var(--space-4);
+  min-height: var(--tap-min); padding: 0 var(--space-16) 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--cook-surface); color: var(--color-cook-text);
+  font-weight: 700; text-decoration: none;
+}
+.cook-exit svg { width: 20px; height: 20px; }
+.cook-heading { min-width: 0; text-align: center; }
+.cook-title {
+  margin: 0; max-width: 50vw;
+  font-size: var(--font-14); color: var(--color-cook-text-sub);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cook-count {
+  margin: 0;
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--font-24); line-height: 1.3;
+  color: var(--color-cook-accent); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.cook-servings { justify-self: end; margin: 0; font-size: var(--font-16); font-weight: 700; color: var(--color-cook-text-sub); }
+
+.cook-progress { height: 4px; margin: 0 var(--space-16); border-radius: var(--radius-pill); background: var(--cook-line); overflow: hidden; }
+.cook-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--color-cook-accent); transition: width var(--duration) ease; }
+
+/* 本文（左右半分のタップ・スワイプで移動） */
+.cook-stage {
+  position: relative; flex: 1; min-height: 0;
+  display: flex;
+  touch-action: pan-y; /* 横スワイプは自前で扱い、ダブルタップ拡大もしない */
+  user-select: none; -webkit-user-select: none;
+  cursor: pointer;
+}
+.cook-step {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column;
+  padding: var(--space-24) var(--space-48);
+}
+.cook-step-inner { margin: auto 0; width: 100%; max-width: 920px; align-self: center; }
+.cook-text {
+  margin: 0;
+  font-size: var(--cook-text-size); font-weight: 500; line-height: 1.6;
+  word-break: auto-phrase; text-wrap: pretty;
+}
+.cook .ing-ref-amount { background: var(--cook-surface); color: var(--color-cook-accent); }
+
+.cook-hint {
+  position: absolute; top: 50%; z-index: 1;
+  width: 32px; height: 32px; margin-top: -16px;
+  color: var(--color-cook-text); opacity: 0.22;
+  pointer-events: none;
+}
+.cook-hint svg { width: 100%; height: 100%; }
+.cook-hint-prev { left: var(--space-8); }
+.cook-hint-next { right: var(--space-8); }
+.cook-hint[hidden] { display: none; }
+
+.cook-uses { margin-top: var(--space-32); }
+.cook-uses-title { margin: 0 0 var(--space-8); font-size: var(--font-16); font-weight: 700; letter-spacing: 0.04em; color: var(--color-cook-text-sub); }
+.cook-use-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.cook-use {
+  display: inline-flex; align-items: baseline; gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--cook-surface);
+  font-size: var(--cook-sub-size); line-height: 1.4;
+}
+.cook-use b { color: var(--color-cook-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cook-use b.is-fixed { font-weight: 500; color: var(--color-cook-text-sub); }
+
+.cook-extras { margin-top: var(--space-24); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-24); font-size: var(--cook-sub-size); }
+.cook-timer, .cook-tip { margin: 0; }
+.cook-timer { display: inline-flex; align-items: center; gap: var(--space-8); font-weight: 700; color: var(--color-cook-accent); font-variant-numeric: tabular-nums; }
+.cook-timer svg { width: 1.1em; height: 1.1em; stroke-width: 2; }
+.cook-tip { color: var(--color-cook-text-sub); }
+.cook-tip::before {
+  content: "コツ"; margin-right: var(--space-8); padding: 0 var(--space-8);
+  border-radius: var(--radius-pill); background: var(--cook-surface);
+  font-size: 0.75em; font-weight: 700; color: var(--color-cook-accent); vertical-align: 0.1em;
+}
+
+@keyframes cook-in-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes cook-in-prev { from { opacity: 0; transform: translateX(-24px); } }
+.cook-step.enter-next .cook-step-inner { animation: cook-in-next var(--duration) ease-out; }
+.cook-step.enter-prev .cook-step-inner { animation: cook-in-prev var(--duration) ease-out; }
+
+/* 下のボタン: 前へ・材料・次へ */
+.cook-nav {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-12);
+  width: 100%; max-width: 760px; margin: 0 auto;
+  padding: var(--space-8) var(--space-16) var(--space-16);
+}
+.cook-nav-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4);
+  height: var(--button-height); padding: 0 var(--space-16);
+  border: 0; border-radius: var(--radius-control);
+  background: var(--cook-surface); color: var(--color-cook-text);
+  font-size: var(--font-20); font-weight: 700; white-space: nowrap;
+  cursor: pointer; transition: transform var(--duration) ease;
+}
+.cook-nav-btn svg { width: 22px; height: 22px; flex: none; }
+.cook-nav-btn.is-primary { background: var(--color-accent); color: var(--color-on-accent); }
+.cook-nav-btn:disabled { opacity: 0.3; cursor: default; }
+.cook-nav-btn:not(:disabled):active { transform: scale(0.97); }
+.cook.is-done .cook-nav-btn.is-primary { visibility: hidden; }
+
+/* できあがり */
+.cook-done { display: grid; justify-items: center; gap: var(--space-12); text-align: center; }
+.cook-done > svg { width: 88px; height: 88px; color: var(--color-cook-accent); stroke-width: 2; }
+.cook-done-title { margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: var(--font-44); line-height: 1.2; letter-spacing: 0.08em; }
+.cook-done-sub { margin: 0; font-size: var(--font-20); color: var(--color-cook-text-sub); line-height: 1.7; }
+.cook-done-actions { display: grid; gap: var(--space-12); width: min(100%, 360px); margin-top: var(--space-16); }
+.cook-done-back, .cook-done-home {
+  display: flex; align-items: center; justify-content: center;
+  height: var(--button-height); border-radius: var(--radius-control);
+  font-size: var(--font-20); font-weight: 700; text-decoration: none;
+}
+.cook-done-back { background: var(--color-accent); color: var(--color-on-accent); }
+.cook-done-home { background: var(--cook-surface); color: var(--color-cook-text); }
+
+/* 材料シート（下から出る） */
+.cook-sheet { position: fixed; inset: 0; z-index: 20; cursor: default; }
+.cook-sheet[hidden] { display: none; }
+.cook-sheet-backdrop {
+  position: absolute; inset: 0;
+  background: color-mix(in srgb, var(--color-cook-bg) 70%, transparent);
+  opacity: 0; transition: opacity var(--duration) ease;
+}
+.cook-sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  width: 100%; max-width: 720px; max-height: 85dvh; margin: 0 auto;
+  display: flex; flex-direction: column;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: color-mix(in srgb, var(--color-cook-text) 12%, var(--color-cook-bg));
+  box-shadow: 0 -12px 40px -16px var(--color-cook-bg);
+  transform: translateY(100%); transition: transform var(--duration) ease-out;
+}
+.cook-sheet.is-open .cook-sheet-backdrop { opacity: 1; }
+.cook-sheet.is-open .cook-sheet-panel { transform: none; }
+.cook-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--cook-line);
+}
+.cook-sheet-title { margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: var(--font-24); }
+.cook-sheet-title small { margin-left: var(--space-12); font-family: var(--font-sans); font-size: var(--font-16); color: var(--color-cook-text-sub); }
+.cook-sheet-close {
+  min-width: var(--tap-min); padding: 0 var(--space-16);
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--cook-surface); color: var(--color-cook-text);
+  font-weight: 700; cursor: pointer;
+}
+.cook-sheet-body {
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-8) var(--space-24) calc(var(--space-24) + env(safe-area-inset-bottom));
+}
+.cook-sheet-group { margin: var(--space-16) 0 0; font-size: var(--font-16); font-weight: 700; color: var(--color-cook-accent); }
+.cook-sheet-list { list-style: none; margin: 0; padding: 0; }
+.cook-sheet-item {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-16);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--cook-line);
+  font-size: var(--font-20);
+}
+.cook-sheet-name { min-width: 0; }
+.cook-sheet-name small { display: block; font-size: var(--font-14); color: var(--color-cook-text-sub); }
+.cook-sheet-amount { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cook-sheet-amount.is-fixed { font-weight: 500; color: var(--color-cook-text-sub); }
+.cook-sheet-item.is-used .cook-sheet-amount { color: var(--color-cook-accent); }
+.cook-now {
+  display: inline-block; margin-right: var(--space-8); padding: 0 var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--color-cook-accent); color: var(--color-cook-bg);
+  font-size: var(--font-14); font-weight: 700; vertical-align: 0.15em;
+}
+.cook-sheet-empty { color: var(--color-cook-text-sub); }
+
+/* iPad: 本文 44px（スマホ横向きは幅があっても高さが足りないので除く） */
+@media (min-width: 700px) and (min-height: 600px) {
+  .cook { --cook-text-size: var(--font-44); --cook-sub-size: var(--font-24); }
+  .cook.is-fit { --cook-text-size: var(--font-32); }
+  .cook-step { padding: var(--space-32) 72px; }
+  .cook-hint { width: 44px; height: 44px; margin-top: -22px; }
+  .cook-hint-prev { left: var(--space-16); }
+  .cook-hint-next { right: var(--space-16); }
+  .cook-done-title { font-size: var(--font-72); }
+  .cook-title { font-size: var(--font-16); }
+}
+/* スマホ横向きなど高さが少ないとき */
+@media (max-height: 500px) {
+  .cook-bar { padding-top: var(--space-4); padding-bottom: var(--space-4); }
+  .cook-step { padding-top: var(--space-12); padding-bottom: var(--space-12); }
+  .cook-nav { padding-bottom: var(--space-8); }
+}

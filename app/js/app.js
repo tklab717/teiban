@@ -1,15 +1,28 @@
 // 定番帳 — 入口。ハッシュでのルーティングと画面の切り替え（docs/05_技術方針.md）
 //   #/                一覧
 //   #/recipe/<id>?s=N 詳細（N は人数。省略時は基準人数）
-//   #/cook/<id>/<n>   調理モード（T5 で実装）
+//   #/cook/<id>/<n>?s=N 調理モード（n は 1 始まり、done はできあがり）
 import { loadRecipes, findRecipe } from './data.js';
 import { renderList } from './views/list.js';
 import { renderDetail } from './views/detail.js';
+import { renderCook } from './views/cook.js';
 import { escapeHtml } from './util.js';
 
 const view = document.getElementById('view');
 let lastRoute = null;
+let lastRecipeId = null; // 直前に開いていた詳細（調理モードの「終了」で履歴を戻るか決める）
 let listScrollY = 0; // 一覧に戻ったときに元の位置へ戻す
+let cleanup = null; // 調理モードなど、画面を離れるときの後片付け
+
+// 調理モード中は常にダーク（ヘッダーを隠し、ステータスバーの色も合わせる）
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const themeDefault = themeMeta?.content;
+function setCookMode(on) {
+  document.body.classList.toggle('is-cook', on);
+  if (!themeMeta) return;
+  const cookBg = getComputedStyle(document.documentElement).getPropertyValue('--color-cook-bg').trim();
+  themeMeta.content = on && cookBg ? cookBg : themeDefault;
+}
 
 function parseRoute() {
   const hash = location.hash.replace(/^#/, '') || '/';
@@ -22,6 +35,9 @@ async function render() {
   const name = parts[0] ?? 'list';
 
   if (lastRoute === 'list' && name !== 'list') listScrollY = window.scrollY;
+  cleanup?.();
+  cleanup = null;
+  setCookMode(false);
 
   let data;
   try {
@@ -37,10 +53,16 @@ async function render() {
       renderNotice('レシピが見つかりません', 'URL が古いか、レシピが削除された可能性があります。');
     } else if (name === 'recipe') {
       renderDetail(view, recipe, params);
-    } else {
-      // 仮の画面。調理モードは T5 で置き換える
+    } else if ((recipe.steps ?? []).length === 0) {
       document.title = `${recipe.title} — 定番帳`;
-      renderNotice(recipe.title, '調理モードはバックログ T5 で実装します。', true, `#/recipe/${encodeURIComponent(recipe.id)}`);
+      renderNotice(recipe.title, '手順が登録されていないため、調理モードを使えません。', true, `#/recipe/${encodeURIComponent(recipe.id)}`);
+    } else {
+      setCookMode(true);
+      cleanup = renderCook(view, recipe, {
+        step: parts[2],
+        params,
+        canGoBack: lastRoute === 'recipe' && lastRecipeId === recipe.id,
+      });
     }
     window.scrollTo(0, 0);
   } else {
@@ -48,6 +70,7 @@ async function render() {
     window.scrollTo(0, lastRoute === null ? 0 : listScrollY);
   }
   lastRoute = name === 'recipe' || name === 'cook' ? name : 'list';
+  lastRecipeId = name === 'recipe' ? parts[1] : null;
 }
 
 function renderNotice(title, message, withBack = true, backHref = '#/') {
