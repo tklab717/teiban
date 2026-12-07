@@ -135,6 +135,87 @@ a:focus-visible, button:focus-visible {
   font-size: var(--font-14); font-weight: 500;
 }
 
+/* 検索とカテゴリ */
+.list-tools { display: grid; gap: var(--space-12); margin: 0 0 var(--space-24); }
+
+.search-field { position: relative; }
+.search-icon {
+  position: absolute; left: var(--space-16); top: 50%; translate: 0 -50%;
+  width: 22px; height: 22px;
+  fill: none; stroke: var(--color-text-sub); stroke-width: 2; stroke-linecap: round;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: var(--button-height);
+  padding: 0 var(--button-height) 0 calc(var(--space-16) + 22px + var(--space-12));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-sub);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-20); /* iOS は 16px 未満だと入力時に拡大されるため大きめに */
+  -webkit-appearance: none; appearance: none;
+}
+.search-input::placeholder { color: var(--color-text-sub); opacity: 1; }
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.search-input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
+.search-clear {
+  position: absolute; right: var(--space-4); top: 50%; translate: 0 -50%;
+  width: var(--tap-min); height: var(--tap-min);
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: var(--radius-pill);
+  background: transparent; cursor: pointer;
+}
+.search-clear[hidden] { display: none; }
+.search-clear svg { width: 22px; height: 22px; fill: none; stroke: var(--color-text-sub); stroke-width: 2.2; stroke-linecap: round; }
+
+/* チップ: iPhone では横スクロール、iPad では折り返し */
+.chip-row {
+  display: flex; gap: var(--space-8);
+  overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--space-24)); padding: var(--space-4) var(--space-24);
+  scroll-padding-inline: var(--space-24);
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-16); font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+  transition: background var(--duration) ease, color var(--duration) ease, border-color var(--duration) ease;
+}
+/* 選択中は色＋チェック印で示す（色だけに頼らない） */
+.chip[aria-pressed="true"] {
+  background: var(--color-accent); border-color: var(--color-accent);
+  color: var(--color-on-accent); font-weight: 700;
+}
+.chip[aria-pressed="true"]::before { content: "✓"; margin-right: var(--space-4); }
+
+.empty-result {
+  padding: var(--space-32) var(--space-24);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+}
+.empty-result p { margin: 0 0 var(--space-16); word-break: auto-phrase; text-wrap: balance; font-size: var(--font-20); color: var(--color-text-sub); }
+.reset-filters {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-24);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-accent-text);
+  font-weight: 700; cursor: pointer;
+}
+
 @media (hover: hover) {
   .recipe-card:hover { box-shadow: 0 6px 20px -12px var(--color-text); }
 }
@@ -147,6 +228,8 @@ a:focus-visible, button:focus-visible {
   .thumb-placeholder { font-size: var(--font-72); }
   .recipe-body { padding: var(--space-16) var(--space-24) var(--space-24); }
   .recipe-title { font-size: var(--font-24); }
+  .list-tools { grid-template-columns: minmax(0, 1fr); }
+  .chip-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
 }
 @media (min-width: 1024px) {
   .recipe-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }

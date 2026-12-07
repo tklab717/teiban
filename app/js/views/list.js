@@ -1,8 +1,12 @@
 // 定番帳 — ① 一覧（ホーム）
 // iPhone 縦は 1 列リスト、iPad（幅 700px 以上）は 2〜3 列のカード。
-// 検索・カテゴリ絞り込みは T2 で追加する。
+// 上部に検索欄とカテゴリのチップ。入力中は結果の部分だけを描き直す（入力欄のフォーカスを保つ）。
 import { escapeHtml } from '../util.js';
-import { categorySlug } from '../data.js';
+import { categorySlug, CATEGORIES } from '../data.js';
+import { filterRecipes, availableCategories } from '../search.js';
+
+// 検索条件は詳細画面から戻っても残す（アプリを開き直したら空に戻る）
+const state = { query: '', category: null };
 
 export function renderList(view, data) {
   const recipes = data.recipes;
@@ -17,16 +21,103 @@ export function renderList(view, data) {
     return;
   }
 
+  const categories = availableCategories(recipes, CATEGORIES);
+  if (state.category && !categories.includes(state.category)) state.category = null;
+
   view.innerHTML = `
     <section class="list-screen" aria-labelledby="list-heading">
-      <h1 class="list-heading" id="list-heading">いつもの料理 <span class="list-count">${recipes.length}品</span></h1>
-      <ul class="recipe-list">
-        ${recipes.map(recipeItem).join('')}
-      </ul>
+      <h1 class="list-heading" id="list-heading">いつもの料理 <span class="list-count" aria-live="polite"></span></h1>
+
+      <form class="list-tools" role="search" action="#">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <label class="visually-hidden" for="recipe-search">料理名・材料で探す</label>
+          <input id="recipe-search" class="search-input" type="search" placeholder="料理名・材料で探す"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+            value="${escapeHtml(state.query)}">
+          <button class="search-clear" type="button" aria-label="検索語を消す"${state.query ? '' : ' hidden'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+          </button>
+        </div>
+        ${categories.length > 1 ? `
+        <div class="chip-row" role="group" aria-label="カテゴリ">
+          ${chip('すべて', null)}
+          ${categories.map((c) => chip(c, c)).join('')}
+        </div>` : ''}
+      </form>
+
+      <div class="list-results"></div>
     </section>`;
 
-  // 写真が読めなかったらカテゴリ色のプレースホルダーに差し替える
-  view.querySelectorAll('.recipe-thumb img').forEach((img) => {
+  const form = view.querySelector('.list-tools');
+  const input = view.querySelector('.search-input');
+  const clearBtn = view.querySelector('.search-clear');
+  const results = view.querySelector('.list-results');
+  const count = view.querySelector('.list-count');
+
+  const update = () => {
+    const hits = filterRecipes(recipes, state);
+    const filtered = state.query.trim() !== '' || state.category !== null;
+    count.textContent = filtered ? `${hits.length}品 / ${recipes.length}品` : `${recipes.length}品`;
+    clearBtn.hidden = state.query === '';
+    view.querySelectorAll('.chip').forEach((b) => {
+      const on = (b.dataset.category || null) === state.category;
+      b.setAttribute('aria-pressed', String(on));
+    });
+    results.innerHTML = hits.length > 0
+      ? `<ul class="recipe-list">${hits.map(recipeItem).join('')}</ul>`
+      : emptyResult();
+    bindThumbFallback(results);
+  };
+
+  input.addEventListener('input', () => { state.query = input.value; update(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && input.value) { e.preventDefault(); setQuery(''); }
+  });
+  // 「検索」キーでキーボードを閉じる（ページ遷移はしない）
+  form.addEventListener('submit', (e) => { e.preventDefault(); input.blur(); });
+  clearBtn.addEventListener('click', () => { setQuery(''); input.focus(); });
+
+  view.querySelectorAll('.chip').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.category = b.dataset.category || null;
+      update();
+    });
+  });
+
+  // 0 件のときの「条件をクリア」
+  results.addEventListener('click', (e) => {
+    if (!e.target.closest('.reset-filters')) return;
+    state.category = null;
+    setQuery('');
+  });
+
+  function setQuery(q) {
+    state.query = q;
+    input.value = q;
+    update();
+  }
+
+  update();
+}
+
+function chip(label, category) {
+  return `<button class="chip" type="button" data-category="${escapeHtml(category ?? '')}" aria-pressed="false">${escapeHtml(label)}</button>`;
+}
+
+function emptyResult() {
+  const q = state.query.trim();
+  const what = [state.category && `「${state.category}」`, q && `「${q}」`].filter(Boolean).join('・');
+  return `
+    <div class="empty-result">
+      <p>${escapeHtml(what)}に合うレシピはありません。</p>
+      <button class="reset-filters" type="button">条件をクリア</button>
+    </div>`;
+}
+
+// 写真が読めなかったらカテゴリ色のプレースホルダーに差し替える
+function bindThumbFallback(root) {
+  root.querySelectorAll('.recipe-thumb img').forEach((img) => {
     img.addEventListener('error', () => {
       const thumb = img.parentElement;
       thumb.innerHTML = placeholder(thumb.dataset.initial);
