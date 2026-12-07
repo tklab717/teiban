@@ -14,7 +14,9 @@ python3 -m http.server 8000
 
 ## iPhone・iPad で使う
 
-GitHub Pages で公開した URL を Safari で開き、共有ボタン →「ホーム画面に追加」。アプリのように全画面で起動します。
+公開 URL: https://tklab717.github.io/teiban/
+
+この URL を Safari で開き、共有ボタン →「ホーム画面に追加」。アプリのように全画面で起動します。
 
 ## 資料
 
