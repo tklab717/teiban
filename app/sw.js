@@ -1,6 +1,6 @@
 // 定番帳 Service Worker
 // レシピデータやアプリのファイルを変えたら CACHE_VERSION を 1 上げる。
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 const CACHE_NAME = `teiban-v${CACHE_VERSION}`;
 
 // 実装でファイルを増やしたらここにも追加する
@@ -11,6 +11,9 @@ const APP_SHELL = [
   './css/tokens.css',
   './css/app.css',
   './js/app.js',
+  './js/util.js',
+  './js/data.js',
+  './js/views/list.js',
   './data/recipes.json',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

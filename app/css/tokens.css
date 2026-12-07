@@ -22,6 +22,7 @@
   --color-cat-soup: #D9B26F;   /* 汁物 */
   --color-cat-staple: #B8A07E; /* ご飯・麺 */
   --color-cat-other: #CDBBA7;  /* その他 */
+  --color-on-cat: rgba(43, 36, 32, 0.45); /* プレースホルダー上の頭文字（ダークでも同じ） */
 
   /* 文字 */
   --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
@@ -51,6 +52,7 @@
   --button-height: 56px;
 
   --duration: 200ms;
+  --content-max: 1200px;
 }
 
 @media (prefers-color-scheme: dark) {
