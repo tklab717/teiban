@@ -43,7 +43,14 @@ async function render() {
   try {
     data = await loadRecipes();
   } catch (err) {
-    renderNotice('読み込みエラー', err.message, false);
+    // 一度も開いていない状態でオフラインのときなど。電波が戻ったら自動で読み直す
+    const offline = navigator.onLine === false || err instanceof TypeError;
+    renderNotice(
+      offline ? 'オフラインです' : '読み込みエラー',
+      offline ? 'レシピを読み込めませんでした。電波のある場所で一度開くと、次からはオフラインでも使えます。' : err.message,
+      false
+    );
+    if (offline) window.addEventListener('online', render, { once: true });
     return;
   }
 
