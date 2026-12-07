@@ -61,8 +61,19 @@ function renderNotice(title, message, withBack = true, backHref = '#/') {
 
 window.addEventListener('hashchange', render);
 
+// Service Worker。アプリ本体はキャッシュ優先なので、新しい版が入ったら 1 回だけ自動で読み直す
+// （これがないと、公開後の最初の起動では古い画面が出たままになる）
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return; // 初回インストール時は読み直さない
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js')
+    .then((reg) => reg.update()) // 起動のたびに新しい版を確認する
+    .catch(() => {});
 }
 
 render();
