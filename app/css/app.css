@@ -105,7 +105,9 @@ a:focus-visible, button:focus-visible {
   border-radius: var(--radius-control);
   background: var(--cat-color, var(--color-cat-other));
 }
-.recipe-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 枠（aspect-ratio）いっぱいに敷く。grid の中だと height:100% が効かず縦にはみ出すため absolute で置く */
+.recipe-thumb, .detail-photo { position: relative; }
+.recipe-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb-placeholder {
   font-family: var(--font-serif); font-weight: 700; font-size: var(--font-32); line-height: 1;
   color: var(--color-on-cat);
@@ -300,7 +302,7 @@ a:focus-visible, button:focus-visible {
   border-radius: var(--radius-card);
   background: var(--cat-color, var(--color-cat-other));
 }
-.detail-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detail-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .detail-photo .thumb-placeholder { font-size: var(--font-72); }
 
 .detail-title {

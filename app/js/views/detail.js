@@ -3,7 +3,7 @@
 // 「調理をはじめる」は画面下に固定。iPad 横向きは左に材料、右に手順の 2 カラム。
 // 人数は URL の ?s=N に持つ（履歴を増やさないよう replaceState で書き換え、画面は部分的に描き直す）。
 // ?s がなければ、そのレシピで最後に選んだ人数（state.js）を使う。
-import { escapeHtml } from '../util.js';
+import { escapeHtml, recipeImage } from '../util.js';
 import { categorySlug } from '../data.js';
 import {
   formatAmount, scaleFactor, clampServings, stepSegments, groupIngredients, isScalable,
@@ -21,6 +21,7 @@ export function renderDetail(view, recipe, params) {
   document.title = `${recipe.title} — 定番帳`;
 
   const initial = [...String(recipe.title ?? '')][0] ?? '';
+  const image = recipeImage(recipe);
   const hasScalable = (recipe.ingredients ?? []).some(isScalable);
   const tags = Array.isArray(recipe.tags) ? recipe.tags : [];
 
@@ -32,8 +33,8 @@ export function renderDetail(view, recipe, params) {
 
       <header class="detail-head">
         <div class="detail-photo cat-${categorySlug(recipe.category)}" data-initial="${escapeHtml(initial)}">
-          ${recipe.photo
-            ? `<img src="${escapeHtml(recipe.photo)}" alt="${escapeHtml(recipe.title)}の写真" decoding="async">`
+          ${image
+            ? `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(recipe.title)}の${image.kind === 'photo' ? '写真' : 'イラスト'}" decoding="async">`
             : placeholder(initial)}
         </div>
         <div class="detail-intro">

@@ -1,6 +1,6 @@
 // 定番帳 Service Worker
 // レシピデータやアプリのファイルを変えたら CACHE_VERSION を 1 上げる。
-const CACHE_VERSION = 12;
+const CACHE_VERSION = 13;
 const CACHE_NAME = `teiban-v${CACHE_VERSION}`;
 
 // 実装でファイルを増やしたらここにも追加する

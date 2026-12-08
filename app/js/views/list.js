@@ -2,7 +2,7 @@
 // iPhone 縦は 1 列リスト、iPad（幅 700px 以上）は 2〜3 列のカード。
 // 上部に検索欄とカテゴリのチップ。入力中は結果の部分だけを描き直す（入力欄のフォーカスを保つ）。
 // 調理の途中でアプリを閉じていたら、いちばん上に「つづきから」を出す（state.js）。
-import { escapeHtml } from '../util.js';
+import { escapeHtml, recipeImage } from '../util.js';
 import { categorySlug, CATEGORIES } from '../data.js';
 import { filterRecipes, availableCategories } from '../search.js';
 import { appStore } from '../state.js';
@@ -164,8 +164,9 @@ function bindThumbFallback(root) {
 
 function recipeItem(r) {
   const initial = [...String(r.title ?? '')][0] ?? '';
-  const thumb = r.photo
-    ? `<img src="${escapeHtml(r.photo)}" alt="" loading="lazy" decoding="async">`
+  const img = recipeImage(r);
+  const thumb = img
+    ? `<img src="${escapeHtml(img.src)}" alt="" loading="lazy" decoding="async">`
     : placeholder(initial);
   return `
     <li>
