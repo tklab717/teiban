@@ -1,5 +1,5 @@
 // 定番帳 — ② 詳細
-// 写真・料理名・所要時間・メモ、人数の増減（材料と手順の分量を同時に換算）、材料（グループ見出し）、栄養（1人分の目安）、手順。
+// 写真・料理名・所要時間・料理のはなし（intro）、人数の増減（材料と手順の分量を同時に換算）、材料（グループ見出し）、栄養（1人分の目安）、手順、メモ（memo）。
 // 「調理をはじめる」は画面下に固定。iPad 横向きは左に材料、右に手順の 2 カラム。
 // 人数は URL の ?s=N に持つ（履歴を増やさないよう replaceState で書き換え、画面は部分的に描き直す）。
 // ?s がなければ、そのレシピで最後に選んだ人数（state.js）を使う。
@@ -44,7 +44,7 @@ export function renderDetail(view, recipe, params) {
             <span class="recipe-cat">${escapeHtml(recipe.category)}</span>
             ${tags.map((t) => `<span class="detail-tag">#${escapeHtml(t)}</span>`).join('')}
           </p>
-          ${recipe.memo ? `<p class="detail-memo">${escapeHtml(recipe.memo)}</p>` : ''}
+          ${recipe.intro ? `<p class="detail-lead">${escapeHtml(recipe.intro)}</p>` : ''}
         </div>
       </header>
 
@@ -64,6 +64,7 @@ export function renderDetail(view, recipe, params) {
             <span class="section-count">${(recipe.steps ?? []).length}ステップ</span>
           </div>
           <ol class="step-list"></ol>
+          ${recipe.memo ? `<p class="detail-memo"><span class="detail-memo-label">メモ</span>${escapeHtml(recipe.memo)}</p>` : ''}
         </section>
       </div>
 
