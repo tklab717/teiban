@@ -98,11 +98,30 @@ if ('serviceWorker' in navigator) {
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloading) return; // 初回インストール時は読み直さない
+    if (location.hash.startsWith('#/cook/')) {
+      // 調理中は読み直さず、調理モードを出たところで読み直す
+      const onLeave = () => {
+        if (location.hash.startsWith('#/cook/') || reloading) return;
+        reloading = true;
+        location.reload();
+      };
+      window.addEventListener('hashchange', onLeave);
+      return;
+    }
     reloading = true;
     location.reload();
   });
   navigator.serviceWorker.register('sw.js')
-    .then((reg) => reg.update()) // 起動のたびに新しい版を確認する
+    .then((reg) => {
+      reg.update(); // 起動のたびに新しい版を確認する
+      // iOS のホーム画面アプリは裏から戻るだけで起動し直さないことが多いので、戻ったときにも確認する。
+      // ただし調理中は画面が勝手に読み直されないよう確認しない（次に一覧・詳細へ戻ったとき反映）
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !location.hash.startsWith('#/cook/')) {
+          reg.update().catch(() => {});
+        }
+      });
+    })
     .catch(() => {});
 }
 
