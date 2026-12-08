@@ -385,6 +385,44 @@ a:focus-visible, button:focus-visible {
 .ingredient-amount { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ingredient-amount.is-fixed { font-weight: 500; color: var(--color-text-sub); }
 
+/* 栄養（1人分の目安） */
+.nutrition {
+  margin-top: var(--space-24);
+  padding: var(--space-16);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.nutrition-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.nutrition-title { margin: 0; font-family: var(--font-serif); font-weight: 700; font-size: var(--font-20); }
+.nutrition-title small { margin-left: var(--space-8); font-family: var(--font-sans); font-weight: 500; font-size: var(--font-14); color: var(--color-text-sub); }
+.nutrition-kcal { margin: 0; font-size: var(--font-16); font-weight: 700; color: var(--color-text-sub); white-space: nowrap; }
+.nutrition-kcal span { margin-right: 2px; font-family: var(--font-serif); font-size: var(--font-32); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.pfc-bar {
+  display: flex; gap: 2px;
+  height: 10px; margin: var(--space-12) 0 var(--space-4);
+  border-radius: var(--radius-pill); overflow: hidden;
+}
+.pfc-bar span { flex: 0 1 0; min-width: 0; }
+.is-protein { --nutri: var(--color-nutri-protein); }
+.is-fat { --nutri: var(--color-nutri-fat); }
+.is-carbs { --nutri: var(--color-nutri-carbs); }
+.pfc-bar span { background: var(--nutri); }
+.nutrition-list { margin: 0; }
+.nutrition-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-bottom: 1px dotted var(--color-border);
+  font-size: var(--font-16);
+}
+.nutrition-row:last-child { border-bottom: 0; }
+.nutrition-row dt { display: flex; align-items: center; gap: var(--space-8); }
+.nutrition-dot { width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--nutri); flex: none; }
+.nutrition-ratio { font-size: var(--font-14); color: var(--color-text-sub); font-variant-numeric: tabular-nums; }
+.nutrition-row dd { margin: 0; text-align: right; font-size: var(--font-20); font-weight: 700; font-variant-numeric: tabular-nums; }
+.nutrition-row dd small { display: block; font-size: var(--font-14); font-weight: 500; color: var(--color-text-sub); }
+.nutrition-note { margin: var(--space-8) 0 0; font-size: var(--font-14); color: var(--color-text-sub); line-height: 1.5; }
+
 /* 手順 */
 .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-16); }
 .step {

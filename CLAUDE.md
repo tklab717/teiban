@@ -36,7 +36,7 @@ teiban/
 ├── README.md
 ├── docs/                ← 設計資料（仕様が変わったらここも更新）
 ├── design/              ← ロゴ原本など
-├── tools/               ← 補助スクリプト（make_splash.py＝iOS 起動画面の生成）
+├── tools/               ← 補助スクリプト（make_splash.py＝iOS 起動画面の生成、nutrition.py＝栄養の計算）
 └── app/                 ← 公開されるアプリ本体（GitHub Pages のルート）
     ├── index.html
     ├── manifest.webmanifest

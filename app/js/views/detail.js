@@ -1,5 +1,5 @@
 // 定番帳 — ② 詳細
-// 写真・料理名・所要時間・メモ、人数の増減（材料と手順の分量を同時に換算）、材料（グループ見出し）、手順。
+// 写真・料理名・所要時間・メモ、人数の増減（材料と手順の分量を同時に換算）、材料（グループ見出し）、栄養（1人分の目安）、手順。
 // 「調理をはじめる」は画面下に固定。iPad 横向きは左に材料、右に手順の 2 カラム。
 // 人数は URL の ?s=N に持つ（履歴を増やさないよう replaceState で書き換え、画面は部分的に描き直す）。
 // ?s がなければ、そのレシピで最後に選んだ人数（state.js）を使う。
@@ -10,6 +10,7 @@ import {
   SERVINGS_MIN, SERVINGS_MAX,
 } from '../scale.js';
 import { appStore } from '../state.js';
+import { readNutrition, pfcRatio, formatGram, formatKcal } from '../nutrition.js';
 
 export function renderDetail(view, recipe, params) {
   const base = clampServings(recipe.servings, 1);
@@ -53,6 +54,7 @@ export function renderDetail(view, recipe, params) {
           </div>
           ${servingsControl(base)}
           <div class="ingredient-groups"></div>
+          ${nutritionHtml(recipe)}
         </section>
 
         <section class="detail-steps" aria-labelledby="steps-heading">
@@ -169,6 +171,37 @@ function formatDuration(sec) {
   const r = s % 60;
   if (m === 0) return `${r}秒`;
   return r === 0 ? `${m}分` : `${m}分${r}秒`;
+}
+
+// 栄養（1人分の目安）。人数を変えても 1人分の値は同じなので描き直さない。データがなければ出さない。
+function nutritionHtml(recipe) {
+  const n = readNutrition(recipe);
+  if (!n) return '';
+  const r = pfcRatio(n);
+  const row = (key, label, value, ratio, sub = '') => `
+    <div class="nutrition-row${key ? ` is-${key}` : ''}">
+      <dt>${key ? '<i class="nutrition-dot" aria-hidden="true"></i>' : ''}${label}${ratio !== undefined && ratio !== null ? `<span class="nutrition-ratio">${ratio}%</span>` : ''}</dt>
+      <dd>${value}${sub ? `<small>${sub}</small>` : ''}</dd>
+    </div>`;
+  const carbsSub = n.carbs === null ? '' : `糖質 ${formatGram(n.sugar)}・食物繊維 ${formatGram(n.fiber)}`;
+  return `
+    <section class="nutrition" aria-labelledby="nutrition-heading">
+      <div class="nutrition-head">
+        <h3 class="nutrition-title" id="nutrition-heading">栄養<small>1人分の目安</small></h3>
+        <p class="nutrition-kcal"><span>${formatKcal(n.kcal)}</span>kcal</p>
+      </div>
+      ${r ? `
+      <div class="pfc-bar" role="img" aria-label="エネルギーの内訳 たんぱく質${r.protein}% 脂質${r.fat}% 炭水化物${r.carbs}%">
+        <span class="is-protein" style="flex-grow:${r.protein}"></span><span class="is-fat" style="flex-grow:${r.fat}"></span><span class="is-carbs" style="flex-grow:${r.carbs}"></span>
+      </div>` : ''}
+      <dl class="nutrition-list">
+        ${row('protein', 'たんぱく質', formatGram(n.protein), r?.protein)}
+        ${row('fat', '脂質', formatGram(n.fat), r?.fat)}
+        ${row('carbs', '炭水化物', formatGram(n.carbs), r?.carbs, carbsSub)}
+        ${row('', '食塩相当量', formatGram(n.salt))}
+      </dl>
+      <p class="nutrition-note">日本食品標準成分表（八訂）をもとにした計算値。少々・適量は目安量で計算</p>
+    </section>`;
 }
 
 function placeholder(initial) {

@@ -12,6 +12,7 @@
       "photo": null,
       "tags": ["お弁当"],
       "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "nutrition": { "kcal": 388, "protein": 26.4, "fat": 23.3, "carbs": 12.9, "fiber": 0.0, "salt": 3.1 },
       "ingredients": [
         { "id": "i1", "name": "鶏もも肉", "amount": 300, "unit": "g", "note": "厚みを均一に開く" },
         { "id": "i2", "name": "塩", "amount": null, "unit": "少々" },
@@ -40,6 +41,7 @@
       "photo": null,
       "tags": ["作り置き"],
       "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "nutrition": { "kcal": 172, "protein": 10.1, "fat": 10.4, "carbs": 12.3, "fiber": 3.4, "salt": 2.5 },
       "ingredients": [
         { "id": "i1", "name": "豚こま切れ肉", "amount": 150, "unit": "g" },
         { "id": "i2", "name": "大根", "amount": 150, "unit": "g", "note": "いちょう切り" },
@@ -67,6 +69,7 @@
       "photo": null,
       "tags": ["お弁当"],
       "memo": "サンプルデータ。わが家の分量に差し替える。",
+      "nutrition": { "kcal": 124, "protein": 9.3, "fat": 8.7, "carbs": 1.8, "fiber": 0.0, "salt": 0.7 },
       "ingredients": [
         { "id": "i1", "name": "卵", "amount": 3, "unit": "個" },
         { "id": "i2", "name": "だし", "amount": 3, "unit": "大さじ" },
@@ -93,6 +96,7 @@
       "photo": null,
       "tags": [],
       "memo": "ちよの一番のレシピをもとに、レモン汁と付け合わせの野菜（じゃがいも・いんげん）を除いたもの。",
+      "nutrition": { "kcal": 184, "protein": 18.1, "fat": 12.7, "carbs": 0.5, "fiber": 0.0, "salt": 0.8 },
       "ingredients": [
         { "id": "i1", "name": "生鮭", "amount": 3, "unit": "切れ" },
         { "id": "i2", "name": "オリーブオイル", "amount": 1, "unit": "大さじ" },

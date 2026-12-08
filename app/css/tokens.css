@@ -22,6 +22,10 @@
   --color-cat-soup: #D9B26F;   /* 汁物 */
   --color-cat-staple: #B8A07E; /* ご飯・麺 */
   --color-cat-other: #CDBBA7;  /* その他 */
+  /* 栄養のエネルギー内訳（たんぱく質・脂質・炭水化物） */
+  --color-nutri-protein: #B4472F;
+  --color-nutri-fat: #E0AE45;
+  --color-nutri-carbs: #7E9A6C;
   --color-on-cat: rgba(43, 36, 32, 0.45); /* プレースホルダー上の頭文字（ダークでも同じ） */
 
   /* 文字 */
